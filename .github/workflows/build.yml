@@ -78,81 +78,11 @@ jobs:
             kind: linux
             archive_arch: x86_64-pc-linux-gnu
             container: linux-static
-          - target: linux-x86_64-shared
-            product: syncthingtray
-            kind: linux-shared
-            archive_arch: x86_64-pc-linux-gnu
-            container: linux-shared
-          - target: linux-x86_64-shared
-            product: syncthingctl
-            kind: linux-shared
-            archive_arch: x86_64-pc-linux-gnu
-            container: linux-shared
-          - target: windows-i686-qt5
-            product: syncthingtray
-            kind: mingw
-            preset: arch-i686-w64-mingw32-static
-            archive_arch: i686-w64-mingw32
-            container: windows-qt5
-          - target: windows-x86_64-qt5
-            product: syncthingtray
-            kind: mingw
-            preset: arch-x86_64-w64-mingw32-static
-            archive_arch: x86_64-w64-mingw32
-            container: windows-qt5
-          - target: windows-x86_64-qt6
-            product: syncthingtray
-            kind: mingw
-            preset: arch-x86_64-w64-mingw32-static-qt6
-            archive_arch: x86_64-w64-mingw32
-            container: windows-qt6
-          - target: windows-aarch64-qt6
-            product: syncthingtray
-            kind: mingw-clang
-            preset: arch-mingw-w64-clang-static
-            archive_arch: aarch64-w64-mingw32
-            container: windows-aarch64-qt6
-          - target: android-aarch64
-            product: syncthingtray
-            kind: android
-            android_arch: aarch64
-            archive_arch: aarch64
-            container: android-aarch64
-          - target: android-x86_64
-            product: syncthingtray
-            kind: android
-            android_arch: x86-64
-            archive_arch: x86_64
-            container: android-x86-64
           - target: linux-x86_64
             product: syncthingctl
             kind: linux
             archive_arch: x86_64-pc-linux-gnu
             container: linux-static
-          - target: windows-i686-qt5
-            product: syncthingctl
-            kind: mingw
-            preset: arch-i686-w64-mingw32-static
-            archive_arch: i686-w64-mingw32
-            container: windows-qt5
-          - target: windows-x86_64-qt5
-            product: syncthingctl
-            kind: mingw
-            preset: arch-x86_64-w64-mingw32-static
-            archive_arch: x86_64-w64-mingw32
-            container: windows-qt5
-          - target: windows-x86_64-qt6
-            product: syncthingctl
-            kind: mingw
-            preset: arch-x86_64-w64-mingw32-static-qt6
-            archive_arch: x86_64-w64-mingw32
-            container: windows-qt6
-          - target: windows-aarch64-qt6
-            product: syncthingctl
-            kind: mingw-clang
-            preset: arch-mingw-w64-clang-static
-            archive_arch: aarch64-w64-mingw32
-            container: windows-aarch64-qt6
 
     env:
       BUILD_DIR: ${{ github.workspace }}/build
@@ -375,10 +305,9 @@ jobs:
                 -DGLIB2_USE_PKG_CONFIG:BOOL=ON \
                 -DWAYLAND_USE_PKG_CONFIG:BOOL=ON \
                 -DCMAKE_DISABLE_FIND_PACKAGE_harfbuzz:BOOL=TRUE \
+                -DHARFBUZZ_DEPENDENCIES:STRING="$static_compat_prefix/lib/libfreetype.a;$static_compat_prefix/lib/libbz2.a" \
                 -DINJECT_ENV_LIST:STRING=OPENSSL_CONF= \
                 "${common_options[@]}"
-              sed -i -e 's|/usr/static-compat/lib/libharfbuzz.a|/usr/static-compat/lib/libharfbuzz.a /usr/static-compat/lib/libfreetype.a /usr/static-compat/lib/libbz2.a|g' \
-                "$BUILD_DIR/native/build.ninja"
               cmake --build "$BUILD_DIR/native" --parallel "$build_jobs"
               DESTDIR="$GITHUB_WORKSPACE/stage" cmake --install "$BUILD_DIR/native"
               binary="$(find "$GITHUB_WORKSPACE/stage" -type f -path "*/bin/$BUILD_PRODUCT" -print -quit)"
